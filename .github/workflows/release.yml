@@ -53,8 +53,8 @@ jobs:
           VERSION_CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
 
           awk -v header="## [$VERSION]" '
-            $0 == header { found=1; next }
-            /^## \[/ && found { exit }
+            index($0, header) == 1 { found=1; next }
+            /^## / && found { exit }
             found { print }
           ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
 
