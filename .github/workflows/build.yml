@@ -1,0 +1,67 @@
+name: Build HolyZalith
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build arm64 renderer plugin
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout HolyZalith
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK and NDK r28c
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK r28c
+        run: sdkmanager "ndk;28.2.13676358" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Checkout Holy GL4ES source
+        run: |
+          git clone --depth 1 --branch hotfix/float_inputs \
+            https://github.com/artdeell/gl4es_extra_extra.git native/gl4es
+
+      - name: Build Holy GL4ES for arm64-v8a
+        working-directory: native/gl4es
+        run: |
+          "$ANDROID_HOME/ndk/28.2.13676358/ndk-build" \
+            APP_BUILD_SCRIPT=./Android.mk \
+            NDK_PROJECT_PATH=. \
+            APP_ABI=arm64-v8a \
+            APP_PLATFORM=android-26 \
+            NDK_OUT=../../build/obj \
+            NDK_LIBS_OUT=../../app/src/main/jniLibs
+
+      - name: Verify native library
+        run: |
+          test -s app/src/main/jniLibs/arm64-v8a/libgl4es_114.so
+          file app/src/main/jniLibs/arm64-v8a/libgl4es_114.so
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.4.1"
+
+      - name: Build renderer plugin APK
+        run: gradle --no-daemon :app:assembleRelease
+
+      - name: Upload renderer plugin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HolyZalith-Renderer-APK
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
