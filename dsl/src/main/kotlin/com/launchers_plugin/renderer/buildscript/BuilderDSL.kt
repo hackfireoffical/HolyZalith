@@ -94,5 +94,5 @@ fun buildEnvs(block: EnvConfigScope.() -> Unit): List<Env> {
 
 inline fun <reified T> buildJsonValue(block: () -> T): String {
     val json = Json { ignoreUnknownKeys = true }
-    return json.encodeToString(block()).replace("\"", "\\\\"")
+    return json.encodeToString(block()).replace("\"", "\\\"")
 }
