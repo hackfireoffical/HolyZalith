@@ -7,9 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing version tag to build (for example v1.1.0)"
+        description: "Version tag to create or update (for example v1.1.0)"
         required: true
         type: string
+      publish_release:
+        description: "Publish a GitHub Release and attach the signed APK"
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -27,7 +32,7 @@ jobs:
       - name: Checkout release tag
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.ref }}
 
       - name: Validate version and prepare release notes
         id: version
@@ -148,9 +153,11 @@ jobs:
           cp "$APK" "$RUNNER_TEMP/HolyZalith-v${{ steps.version.outputs.version }}-universal.apk"
 
       - name: Publish GitHub Release
+        if: ${{ github.event_name == 'push' || inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: HolyZalith v${{ steps.version.outputs.version }}
           body_path: ${{ runner.temp }}/release-notes.md
           files: ${{ runner.temp }}/HolyZalith-v${{ steps.version.outputs.version }}-universal.apk
