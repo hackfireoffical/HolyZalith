@@ -35,7 +35,6 @@ android {
             isMinifyEnabled = false
         }
         configureEach {
-            resValue("string", "app_name", "Holy GL4ES for Zalith")
             resValue(
                 "string",
                 "config",
