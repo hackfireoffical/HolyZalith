@@ -8,6 +8,11 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+val releaseKeystoreFile = System.getenv("HOLYZALITH_KEYSTORE_FILE")
+val releaseKeystorePassword = System.getenv("HOLYZALITH_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("HOLYZALITH_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("HOLYZALITH_KEY_PASSWORD")
+
 android {
     namespace = "com.hackfire.holyzalith"
     compileSdk = 35
@@ -16,8 +21,23 @@ android {
         applicationId = "com.hackfire.holyzalith"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 10100
+        versionName = providers.gradleProperty("versionName").orNull ?: "1.1.0"
+
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+        }
+    }
+
+    signingConfigs {
+        create("release") {
+            if (!releaseKeystoreFile.isNullOrBlank()) {
+                storeFile = file(releaseKeystoreFile)
+            }
+            storePassword = releaseKeystorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
     }
 
     buildFeatures {
@@ -33,6 +53,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
         configureEach {
             resValue(
