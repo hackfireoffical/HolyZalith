@@ -9,13 +9,13 @@
 
 ### Holy GL4ES for Zalith Launcher 2
 
-An unofficial **Renderer Plugin V2** that brings the Holy GL4ES renderer to Zalith Launcher 2 on 64-bit ARM Android devices.
+An unofficial **Renderer Plugin V2** that brings the Holy GL4ES renderer to Zalith Launcher 2 on Android devices across 32-bit ARM, 64-bit ARM, and x86 architectures.
 
 <p>
   <a href="https://github.com/hackfireoffical/HolyZalith/actions/workflows/build.yml">
     <img src="https://github.com/hackfireoffical/HolyZalith/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status">
   </a>
-  <img src="https://img.shields.io/badge/platform-Android%20ARM64-3DDC84?logo=android&logoColor=white" alt="Android ARM64">
+  <img src="https://img.shields.io/badge/Android-ARMv7%20%7C%20ARM64%20%7C%20x86%20%7C%20x86__64-3DDC84?logo=android&logoColor=white" alt="Android ABIs">
   <img src="https://img.shields.io/badge/renderer-GL4ES-6C5CE7" alt="GL4ES renderer">
   <img src="https://img.shields.io/badge/plugin-Renderer%20V2-2563EB" alt="Renderer Plugin V2">
 </p>
@@ -36,7 +36,7 @@ An unofficial **Renderer Plugin V2** that brings the Holy GL4ES renderer to Zali
 
 - [✨ Overview](#-overview)
 - [🚀 Features](#-features)
-- [📦 Download](#-download)
+- [📦 Download](#-download)\n- [🏷️ Releases](#️-releases)
 - [📲 Installation](#-installation)
 - [⚙️ Technical details](#️-technical-details)
 - [📱 Compatibility](#-compatibility)
@@ -60,7 +60,7 @@ The native library is compiled from source by GitHub Actions. This repository do
 
 | Feature | Details |
 | --- | --- |
-| 📱 Android support | Targets 64-bit ARM devices (`arm64-v8a`). |
+| 📱 Android support | Targets `armeabi-v7a`, `arm64-v8a`, `x86`, and `x86_64`. |
 | 🎮 Launcher integration | Uses Zalith Launcher 2 Renderer Plugin V2. |
 | 🧱 GL4ES backend | Packages `libgl4es_114.so`. |
 | 🔧 Source-based builds | Compiles the native renderer during the CI workflow. |
@@ -78,7 +78,7 @@ The native library is compiled from source by GitHub Actions. This repository do
 > [!NOTE]
 > GitHub Actions artifacts are temporary and currently have a **30-day retention period**. They are build outputs, not permanent releases. A permanent release should only be linked here once one is published.
 
-## 📲 Installation
+## 🏷️ Releases\n\nOfficial versioned releases are published on the [GitHub Releases page](https://github.com/hackfireoffical/HolyZalith/releases). Each release includes a universal APK and notes extracted from [CHANGELOG.md](CHANGELOG.md).\n\nReleases are created by pushing a semantic version tag such as `v1.1.0`. The release workflow builds all four native ABIs, signs the APK, verifies its signature and ABI contents, and then publishes it.\n\n### Android signing setup (maintainers)\n\nBefore the first tagged release, add these four repository Actions secrets under **Settings → Secrets and variables → Actions**:\n\n| Secret | Value |\n| --- | --- |\n| `ANDROID_KEYSTORE_BASE64` | Base64-encoded contents of your persistent Java keystore file. |\n| `ANDROID_KEYSTORE_PASSWORD` | Keystore password. |\n| `ANDROID_KEY_ALIAS` | Signing key alias. |\n| `ANDROID_KEY_PASSWORD` | Signing key password. |\n\nGenerate a dedicated release keystore and keep a secure backup. Never commit the keystore or its passwords to the repository. Use the same keystore for every release so users can install updates over previous versions.\n\nTo encode the keystore for the secret, run `base64 -w 0 your-release-key.jks` on Linux. On macOS, use `base64 your-release-key.jks | tr -d \\\"\\n\\"`. Copy the output into `ANDROID_KEYSTORE_BASE64`.\n\nAfter configuring the secrets, push a tag matching `vMAJOR.MINOR.PATCH` (for example `v1.1.0`). Add a matching `## [1.1.0]` section to `CHANGELOG.md` before tagging. The workflow will fail rather than publish an unsigned APK if signing secrets or changelog notes are missing.\n\n## 📲 Installation
 
 1. Download the APK artifact using the steps above.
 2. Install the HolyZalith APK on your Android device.
@@ -170,11 +170,11 @@ The CI workflow currently uses:
 - Android platform 35 and Build Tools 35.0.0
 - Gradle 9.4.1
 
-The workflow checks out the native source from [artdeell/gl4es_extra_extra](https://github.com/artdeell/gl4es_extra_extra), branch `hotfix/float_inputs`, and compiles only the `arm64-v8a` target.
+The workflows check out the native source from [artdeell/gl4es_extra_extra](https://github.com/artdeell/gl4es_extra_extra), branch `hotfix/float_inputs`, and compile all four configured Android ABI targets.
 
 ## 🧩 Known limitations
 
-- Only `arm64-v8a` is currently packaged. 32-bit ARM and x86 targets are not provided.
+- The build workflow requests four ABIs, but actual availability depends on the upstream native source compiling successfully for each target. The CI job verifies all four outputs before uploading an APK.
 - GL4ES is a compatibility layer; it does not provide every desktop OpenGL feature.
 - Some games, mods, shaders, and rendering paths may be incompatible.
 - Performance and stability vary by device and GPU driver.
