@@ -1,7 +1,4 @@
-<!--
-  HolyZalith — project documentation
-  Keep compatibility claims evidence-based; update this file when support changes.
--->
+<!-- HolyZalith project documentation -->
 
 <div align="center">
 
@@ -9,20 +6,18 @@
 
 ### Holy GL4ES for Zalith Launcher 2
 
-An unofficial **Renderer Plugin V2** that brings the Holy GL4ES renderer to Zalith Launcher 2 on Android devices across 32-bit ARM, 64-bit ARM, and x86 architectures.
+An unofficial **Renderer Plugin V2** bringing Holy GL4ES to Zalith Launcher 2 across four Android CPU architectures.
 
 <p>
-  <a href="https://github.com/hackfireoffical/HolyZalith/actions/workflows/build.yml">
-    <img src="https://github.com/hackfireoffical/HolyZalith/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status">
-  </a>
+  <a href="https://github.com/hackfireoffical/HolyZalith/actions/workflows/build.yml"><img src="https://github.com/hackfireoffical/HolyZalith/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status"></a>
   <img src="https://img.shields.io/badge/Android-ARMv7%20%7C%20ARM64%20%7C%20x86%20%7C%20x86__64-3DDC84?logo=android&logoColor=white" alt="Android ABIs">
   <img src="https://img.shields.io/badge/renderer-GL4ES-6C5CE7" alt="GL4ES renderer">
   <img src="https://img.shields.io/badge/plugin-Renderer%20V2-2563EB" alt="Renderer Plugin V2">
 </p>
 
 <p>
+  <a href="#-download">Download</a> ·
   <a href="#-installation">Installation</a> ·
-  <a href="#-features">Features</a> ·
   <a href="#-compatibility">Compatibility</a> ·
   <a href="#-building-from-source">Build</a> ·
   <a href="#-troubleshooting">Troubleshooting</a>
@@ -36,7 +31,8 @@ An unofficial **Renderer Plugin V2** that brings the Holy GL4ES renderer to Zali
 
 - [✨ Overview](#-overview)
 - [🚀 Features](#-features)
-- [📦 Download](#-download)\n- [🏷️ Releases](#️-releases)
+- [📦 Download](#-download)
+- [🏷️ Releases and versioning](#️-releases-and-versioning)
 - [📲 Installation](#-installation)
 - [⚙️ Technical details](#️-technical-details)
 - [📱 Compatibility](#-compatibility)
@@ -51,37 +47,94 @@ An unofficial **Renderer Plugin V2** that brings the Holy GL4ES renderer to Zali
 
 **HolyZalith** packages the Holy GL4ES native renderer as an installable renderer plugin for Zalith Launcher 2. It adapts the GL4ES build used by MojoLauncher to Zalith Launcher's Renderer Plugin V2 format.
 
-The native library is compiled from source by GitHub Actions. This repository does not bundle a downloaded, prebuilt third-party APK.
+The native renderer is compiled from source by GitHub Actions. The project builds a single universal APK containing the native library for each configured Android ABI.
 
 > [!IMPORTANT]
-> This is an experimental, community-maintained integration. Successful installation does not guarantee that every Minecraft version, mod, shader, or device will work correctly.
+> This is an experimental community integration. Building for an ABI does not guarantee that every device, GPU driver, Minecraft version, mod, or shader will work correctly.
 
 ## 🚀 Features
 
 | Feature | Details |
 | --- | --- |
-| 📱 Android support | Targets `armeabi-v7a`, `arm64-v8a`, `x86`, and `x86_64`. |
-| 🎮 Launcher integration | Uses Zalith Launcher 2 Renderer Plugin V2. |
+| 📱 Four Android ABIs | `armeabi-v7a`, `arm64-v8a`, `x86`, and `x86_64`. |
+| 🎮 Launcher integration | Zalith Launcher 2 Renderer Plugin V2. |
 | 🧱 GL4ES backend | Packages `libgl4es_114.so`. |
-| 🔧 Source-based builds | Compiles the native renderer during the CI workflow. |
-| 📦 APK artifact | Publishes a downloadable APK artifact after a successful workflow run. |
-| 🔍 Build verification | Checks that the expected native library exists before packaging. |
+| 🔧 Source-based builds | Native renderer compiled by Android NDK in CI. |
+| 📦 Universal APK | One APK containing all four ABI variants. |
+| 🏷️ Automated releases | Version tags trigger signed GitHub Releases with changelog notes. |
+| 🔍 Build verification | CI checks each native library and confirms all four are packaged. |
 
 ## 📦 Download
 
-1. Open the [latest successful Build HolyZalith workflow](https://github.com/hackfireoffical/HolyZalith/actions/workflows/build.yml).
-2. Select a completed run with a green check mark.
+### Latest stable release
+
+Download the latest published APK from:
+
+**[➡️ HolyZalith Releases](https://github.com/hackfireoffical/HolyZalith/releases/latest)**
+
+Each stable release provides a universal APK named similar to `HolyZalith-v1.1.0-universal.apk`.
+
+### Development builds
+
+1. Open [GitHub Actions](https://github.com/hackfireoffical/HolyZalith/actions/workflows/build.yml).
+2. Select a completed **Build HolyZalith** run with a green check mark.
 3. Scroll to **Artifacts**.
-4. Download **HolyZalith-Renderer-APK**.
-5. Extract the downloaded artifact if GitHub provides it as a ZIP archive.
+4. Download **HolyZalith-Universal-Renderer-APK**.
+5. Extract the artifact ZIP to access the APK.
 
 > [!NOTE]
-> GitHub Actions artifacts are temporary and currently have a **30-day retention period**. They are build outputs, not permanent releases. A permanent release should only be linked here once one is published.
+> Development artifacts expire after 30 days. Use a published GitHub Release for stable downloads.
 
-## 🏷️ Releases\n\nOfficial versioned releases are published on the [GitHub Releases page](https://github.com/hackfireoffical/HolyZalith/releases). Each release includes a universal APK and notes extracted from [CHANGELOG.md](CHANGELOG.md).\n\nReleases are created by pushing a semantic version tag such as `v1.1.0`. The release workflow builds all four native ABIs, signs the APK, verifies its signature and ABI contents, and then publishes it.\n\n### Android signing setup (maintainers)\n\nBefore the first tagged release, add these four repository Actions secrets under **Settings → Secrets and variables → Actions**:\n\n| Secret | Value |\n| --- | --- |\n| `ANDROID_KEYSTORE_BASE64` | Base64-encoded contents of your persistent Java keystore file. |\n| `ANDROID_KEYSTORE_PASSWORD` | Keystore password. |\n| `ANDROID_KEY_ALIAS` | Signing key alias. |\n| `ANDROID_KEY_PASSWORD` | Signing key password. |\n\nGenerate a dedicated release keystore and keep a secure backup. Never commit the keystore or its passwords to the repository. Use the same keystore for every release so users can install updates over previous versions.\n\nTo encode the keystore for the secret, run `base64 -w 0 your-release-key.jks` on Linux. On macOS, use `base64 your-release-key.jks | tr -d \\\"\\n\\"`. Copy the output into `ANDROID_KEYSTORE_BASE64`.\n\nAfter configuring the secrets, push a tag matching `vMAJOR.MINOR.PATCH` (for example `v1.1.0`). Add a matching `## [1.1.0]` section to `CHANGELOG.md` before tagging. The workflow will fail rather than publish an unsigned APK if signing secrets or changelog notes are missing.\n\n## 📲 Installation
+## 🏷️ Releases and versioning
 
-1. Download the APK artifact using the steps above.
-2. Install the HolyZalith APK on your Android device.
+Releases use Semantic Versioning: `MAJOR.MINOR.PATCH`.
+
+- **MAJOR** — incompatible changes.
+- **MINOR** — new features or architecture support.
+- **PATCH** — fixes and smaller improvements.
+
+The release workflow runs when a version tag such as `v1.1.0` is pushed. It:
+
+1. Checks the tag and calculates the Android version code.
+2. Extracts the matching section from `CHANGELOG.md`.
+3. Builds the native libraries for all four ABIs.
+4. Builds and signs the release APK.
+5. Verifies the APK signature and confirms all four ABI libraries are present.
+6. Publishes a GitHub Release with the APK and changelog notes.
+
+### 🔐 One-time signing setup (maintainers)
+
+A persistent signing key is required so users can install future releases as updates without uninstalling the previous version.
+
+Create a dedicated Android release keystore and securely back it up. Then add these repository secrets under **Settings → Secrets and variables → Actions**:
+
+| GitHub Actions secret | Contents |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | Base64-encoded keystore file. |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password. |
+| `ANDROID_KEY_ALIAS` | Signing key alias. |
+| `ANDROID_KEY_PASSWORD` | Signing key password. |
+
+On Linux, encode the keystore with:
+
+```bash
+base64 -w 0 your-release-key.jks
+```
+
+On macOS:
+
+```bash
+base64 your-release-key.jks | tr -d '\n'
+```
+
+Copy the output into `ANDROID_KEYSTORE_BASE64`. Never commit the keystore or passwords to the repository. Keep the same keystore for every release.
+
+Before tagging a release, add a matching heading and notes to `CHANGELOG.md`, for example `## [1.1.0] - 2026-12-08`. Then push the tag `v1.1.0`. The workflow intentionally stops if the signing secrets or matching changelog entry are missing.
+
+## 📲 Installation
+
+1. Download the APK from the [Releases page](https://github.com/hackfireoffical/HolyZalith/releases/latest).
+2. Install the APK on your Android device.
 3. Open **Zalith Launcher 2**.
 4. Open the launcher's renderer settings.
 5. Select **Holy GL4ES (Mojo)** if it appears in the renderer list.
@@ -93,8 +146,8 @@ The native library is compiled from source by GitHub Actions. This repository do
 ### If the renderer does not appear
 
 - Confirm that your Zalith Launcher 2 version supports **Renderer Plugin V2**.
-- Confirm that the device uses the `arm64-v8a` ABI.
-- Check that the APK installation completed successfully.
+- Confirm that your device ABI is included in the APK.
+- Check that APK installation completed successfully.
 - Fully close and reopen Zalith Launcher 2, then check the renderer list again.
 - If it is still missing, attach the launcher log to a [GitHub issue](https://github.com/hackfireoffical/HolyZalith/issues).
 
@@ -106,37 +159,40 @@ The native library is compiled from source by GitHub Actions. This repository do
 | Plugin package | `com.hackfire.holyzalith` |
 | Renderer ID | `opengles2` |
 | Plugin format | Zalith Launcher Renderer Plugin V2 |
-| Android ABI | `arm64-v8a` |
+| Android ABIs | `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64` |
 | Native library | `libgl4es_114.so` |
-| Native source | `artdeell/gl4es_extra_extra` |
-| Native source branch | `hotfix/float_inputs` |
+| Native source | [artdeell/gl4es_extra_extra](https://github.com/artdeell/gl4es_extra_extra), branch `hotfix/float_inputs` |
 | Build system | Gradle + Android NDK |
 | CI environment | Ubuntu 24.04, Temurin JDK 21 |
 | Android NDK | r28c (`28.2.13676358`) |
 | Android platform used by native build | API 26 |
+| Current project version | 1.1.0 (version code 10100) |
 
-### How the build works
+### Build pipeline
 
 ```text
 GitHub Actions
      │
-     ├── Checkout HolyZalith
+     ├── Checkout HolyZalith and GL4ES source
      ├── Set up Java 21 and Android SDK
-     ├── Fetch Holy GL4ES source
-     ├── Compile native library for arm64-v8a
-     ├── Verify libgl4es_114.so
-     ├── Build the Android plugin APK
-     └── Upload HolyZalith-Renderer-APK
+     ├── Compile armeabi-v7a / arm64-v8a / x86 / x86_64
+     ├── Verify all four native libraries
+     ├── Package the universal renderer APK
+     └── Upload the APK artifact
 ```
 
 ## 📱 Compatibility
 
-### Current target
+### Supported build targets
 
-- **Launcher:** Zalith Launcher 2 with Renderer Plugin V2 support.
-- **Operating system:** Android.
-- **Architecture:** 64-bit ARM (`arm64-v8a`).
-- **Graphics path:** GL4ES / OpenGL ES.
+| ABI | Architecture | Typical devices |
+| --- | --- | --- |
+| `armeabi-v7a` | 32-bit ARM | Older 32-bit Android devices |
+| `arm64-v8a` | 64-bit ARM | Most modern Android phones and tablets |
+| `x86` | 32-bit Intel/AMD | Older x86 Android devices and some emulators |
+| `x86_64` | 64-bit Intel/AMD | 64-bit x86 Android devices and emulators |
+
+Android only loads the native library matching the device's supported ABI. The universal APK contains all four variants; it does not make an unsupported CPU architecture compatible with a device.
 
 ### Important graphics distinction
 
@@ -146,22 +202,21 @@ Compatibility depends on the Minecraft version, mod loader, mods, shaders, launc
 
 ## 🛠️ Building from source
 
-You can build the plugin through GitHub Actions without setting up Android Studio locally.
+You can build the plugin through GitHub Actions without installing Android Studio locally.
 
 ### GitHub Actions
 
-1. Fork this repository or open your own copy.
-2. Open the repository's **Actions** tab.
-3. Select **Build HolyZalith**.
-4. Choose **Run workflow** on the `main` branch.
-5. Wait for the build job to finish.
-6. Download the **HolyZalith-Renderer-APK** artifact from the completed run.
+1. Open the repository's **Actions** tab.
+2. Select **Build HolyZalith**.
+3. Choose **Run workflow** on the `main` branch, or push a commit to `main`.
+4. Wait for the build job to finish.
+5. Download **HolyZalith-Universal-Renderer-APK** from the completed run.
 
-The workflow also runs automatically for pushes to `main` and pull requests.
+The workflow also runs for pull requests.
 
 ### Local build environment
 
-The CI workflow currently uses:
+The CI and release workflows currently use:
 
 - Ubuntu 24.04
 - Eclipse Temurin JDK 21
@@ -170,11 +225,11 @@ The CI workflow currently uses:
 - Android platform 35 and Build Tools 35.0.0
 - Gradle 9.4.1
 
-The workflows check out the native source from [artdeell/gl4es_extra_extra](https://github.com/artdeell/gl4es_extra_extra), branch `hotfix/float_inputs`, and compile all four configured Android ABI targets.
+The native source is checked out from [artdeell/gl4es_extra_extra](https://github.com/artdeell/gl4es_extra_extra), branch `hotfix/float_inputs`.
 
 ## 🧩 Known limitations
 
-- The build workflow requests four ABIs, but actual availability depends on the upstream native source compiling successfully for each target. The CI job verifies all four outputs before uploading an APK.
+- The workflows request four ABIs, and CI verifies that each native library is built and packaged. Actual device compatibility still depends on the upstream code, Android version, and GPU driver.
 - GL4ES is a compatibility layer; it does not provide every desktop OpenGL feature.
 - Some games, mods, shaders, and rendering paths may be incompatible.
 - Performance and stability vary by device and GPU driver.
@@ -222,15 +277,13 @@ For renderer or native-library changes, include the device/ABI tested and the re
 
 ## 🙏 Credits and licenses
 
-HolyZalith depends on and acknowledges the following upstream projects:
-
 | Project | Role |
 | --- | --- |
 | [artdeell/gl4es_extra_extra](https://github.com/artdeell/gl4es_extra_extra) | Holy GL4ES native renderer source. |
 | [MojoLauncher](https://github.com/MojoLauncher/MojoLauncher) | Reference for the Holy GL4ES integration, renderer ID, and native library naming. |
 | [ZalithLauncher/RendererPlugin-v2](https://github.com/ZalithLauncher/RendererPlugin-v2) | Renderer Plugin V2 format and DSL reference. |
 
-The upstream GL4ES source is distributed under the **MIT License**. Its license text is included in this repository at [THIRD_PARTY_LICENSES/GL4ES-LICENSE](THIRD_PARTY_LICENSES/GL4ES-LICENSE).
+The upstream GL4ES source is distributed under the **MIT License**. Its license text is included at [THIRD_PARTY_LICENSES/GL4ES-LICENSE](THIRD_PARTY_LICENSES/GL4ES-LICENSE).
 
 Please consult the individual upstream repositories for their own licensing and attribution terms.
 
